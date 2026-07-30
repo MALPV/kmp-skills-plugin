@@ -1,6 +1,6 @@
 ---
 name: kmp-expert-koin
-description: Architectural standard for Dependency Injection in Kotlin Multiplatform with Koin.
+description: Structure dependency injection in a Kotlin Multiplatform project with Koin — module organization by feature/layer, constructor DSL (singleOf/viewModelOf), the initKoin entry points and their Swift-friendly overload, and a verify() graph test. Use whenever the user sets up or refactors DI, mentions Koin, modules, initKoin/doInitKoin, viewModelOf, platformModule, threading config into the graph, or a "no definition found"/graph-resolution error.
 ---
 
 # Skill: KMP Expert Koin

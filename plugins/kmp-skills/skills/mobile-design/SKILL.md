@@ -1,68 +1,68 @@
 ---
 name: mobile-design
-description: Diseña y construye interfaces móviles (Compose Multiplatform) a partir de los tokens de DESIGN.md. Si DESIGN.md no existe lo crea preguntando por identidad, referencias visuales y paleta; si existe, lo audita y completa antes de mapearlo al tema.
+description: Design and build mobile UIs (Compose Multiplatform) from DESIGN.md tokens. If DESIGN.md is missing it creates one by interviewing the user about identity, visual references, and palette; if it exists it audits and completes it before mapping it to the theme. Use whenever the user themes or styles the app, mentions DESIGN.md, colors/palette, MaterialTheme, dark mode, typography/fonts, component styling, or reports UI cut off by the status/navigation bar (edge-to-edge insets) — even if they just say "make it look good" or "match our brand".
 ---
 
 # Skill: mobile-design
 
-Esta skill es dueña de **cómo se ve** la aplicación: tokens de diseño, tema y componentes. No define qué sabe la pantalla (`kmp-expert-presentation`) ni a dónde navega (`kmp-expert-navigation`).
+This skill owns **how the app looks**: design tokens, theme, and components. It does not define what a screen knows (`kmp-expert-presentation`) or where it navigates (`kmp-expert-navigation`).
 
-Aplicala **después** de que la pantalla tenga resueltos su estado y sus datos: estilar una UI cuyo contrato todavía va a cambiar es retrabajo.
+Apply it **after** a screen has its state and data resolved: styling a UI whose contract is still going to change is rework.
 
 > [!NOTE]
-> **Placement (architecture-agnostic):** el tema, los tokens y los componentes reutilizables van en la **capa de diseño compartida**. En un proyecto **modular** eso es un módulo `:core:design-system` que consumen los features — ver `kmp-modular-architecture`. En un proyecto **single-module** es un paquete bajo `commonMain`. `DESIGN.md` va siempre en la **raíz del proyecto**.
+> **Placement (architecture-agnostic):** the theme, tokens, and reusable components live in the **shared design layer**. In a **modular** project that is a `:core:design-system` module the features consume — see `kmp-modular-architecture`. In a **single-module** project it is a package under `commonMain`. `DESIGN.md` always lives at the **project root**.
 
-## Filosofía de Diseño Móvil
+## Mobile Design Philosophy
 
-1. **Jerarquía Visual y Densidad de Información**: las interfaces móviles se optimizan para pantallas táctiles de espacio limitado. Priorizá la claridad visual y la facilidad de interacción (touch zones).
-2. **Coherencia mediante Tokens**: el tema es la única fuente de verdad. Ningún color, radio o tamaño de fuente se escribe a mano en una pantalla.
-3. **Ergonomía Táctil**: diseñá considerando la zona del pulgar y el toque mínimo de 48dp.
-4. **Prevenir el "AI Slop" en Mobile**: evitá layouts genéricos que no se ajustan a distintas densidades, la ausencia de estados interactivos (loading, pressed, disabled) y la inconsistencia en los radios.
+1. **Visual Hierarchy and Information Density**: mobile UIs are optimized for small touch screens. Prioritize visual clarity and ease of interaction (touch zones).
+2. **Consistency via Tokens**: the theme is the single source of truth. No color, radius, or font size is written by hand in a screen.
+3. **Touch Ergonomics**: design for the thumb zone and a 48dp minimum touch target.
+4. **Prevent "AI Slop" on Mobile**: avoid generic layouts that ignore screen density, missing interactive states (loading, pressed, disabled), and inconsistent corner radii.
 
 ---
 
 ## Workflow
 
-Esta skill **acciona**, no describe. Ejecutá los pasos en orden.
+This skill **acts**, it does not describe. Run the steps in order.
 
-### Paso 1 — Localizar `DESIGN.md`
+### Step 1 — Locate `DESIGN.md`
 
-Buscá `DESIGN.md` en la raíz del proyecto. El resultado decide la rama: **no existe** → Paso 2A. **Existe** → Paso 2B.
+Look for `DESIGN.md` at the project root. The result decides the branch: **missing** → Step 2A. **Present** → Step 2B.
 
-### Paso 2A — No existe: crearlo preguntando
+### Step 2A — Missing: create it by asking
 
 > [!WARNING]
-> **No inventes una identidad visual en silencio.** Elegir una paleta por el usuario es tomar una decisión de producto y de marca que no te corresponde, y que después se arrastra a toda la app y cuesta revertir. Preguntá **antes** de escribir una línea.
+> **Do not invent a visual identity silently.** Choosing a palette for the user is a product and brand decision that is not yours to make, and it then propagates across the whole app and is costly to reverse. Ask **before** writing a single line.
 
-Preguntá al usuario, en una sola tanda:
+Ask the user, in one batch:
 
-1. **¿Existe una marca o paleta ya definida?** Colores hex, logo, manual de marca, o una app/web del mismo producto.
-2. **¿Hay una UI de referencia?** Un screenshot, una app que le guste, un sitio, un Figma. Es la entrada más valiosa: una referencia concreta vale más que diez adjetivos.
-3. **¿Qué tono busca el producto?** Por ejemplo: sobrio/corporativo, cálido/cercano, premium/oscuro, minimalista.
-4. **¿Tema claro, oscuro, o ambos?**
-5. **¿Alguna restricción tipográfica?** Fuente de marca obligatoria o licencia.
+1. **Is there an existing brand or palette?** Hex colors, a logo, a brand manual, or an app/site for the same product.
+2. **Is there a reference UI?** A screenshot, an app they like, a site, a Figma. This is the most valuable input: one concrete reference beats ten adjectives.
+3. **What tone is the product after?** For example: sober/corporate, warm/friendly, premium/dark, minimalist.
+4. **Light theme, dark, or both?**
+5. **Any typography constraint?** A mandatory brand font or a license.
 
-Si el usuario no tiene nada definido, **no lo bloquees**: proponé 2 o 3 direcciones concretas y contrastantes (cada una con su paleta y su razón) y que elija. Es más fácil reaccionar a opciones que describir un diseño desde cero.
+If the user has nothing defined, **do not block them**: propose 2–3 concrete, contrasting directions (each with its palette and rationale) and let them pick. Reacting to options is easier than describing a design from scratch.
 
-Recién con esas respuestas, escribí `DESIGN.md` con el formato de la sección siguiente.
+Only with those answers, write `DESIGN.md` in the format below.
 
-### Paso 2B — Existe: auditarlo antes de usarlo
+### Step 2B — Present: audit before using
 
-Un `DESIGN.md` presente no es un `DESIGN.md` completo. Revisalo contra este checklist y **completá lo que falte** antes de mapear:
+A `DESIGN.md` that exists is not a `DESIGN.md` that is complete. Check it against this list and **fill the gaps** before mapping:
 
-- **¿Están los pares de contenido?** Cada `primary` necesita su `on-primary`. Si falta, el color del texto sobre ese fondo queda librado al azar.
-- **¿Hay esquema oscuro, o solo claro?** Si el producto lo necesita y no está, definilo.
-- **¿Los contrastes cumplen WCAG AA** (4.5:1 en texto normal)? Un token lindo que no se lee es un bug de accesibilidad.
-- **¿Están `error`, `surface` y `outline`?** Suelen faltar, y son justo los que después terminan hardcodeados.
-- **¿Los radios y espaciados son un sistema** (múltiplos de 8dp) o valores sueltos?
+- **Are the content pairs there?** Every `primary` needs its `on-primary`. If it is missing, the color of text on that surface is left to chance.
+- **Is there a dark scheme, or only light?** If the product needs it and it is absent, define it.
+- **Do contrasts meet WCAG AA** (4.5:1 for normal text)? A pretty token that cannot be read is an accessibility bug.
+- **Are `error`, `surface`, and `outline` present?** They are the ones that usually go missing and then get hardcoded.
+- **Are radii and spacing a system** (multiples of 8dp) or loose values?
 
-Reportá los huecos al usuario y proponé valores. No cambies en silencio lo que contradiga algo ya definido: un token existente puede venir de la marca.
+Report the gaps to the user and propose values. Do not silently change what contradicts something already defined: an existing token may come from the brand.
 
 ---
 
-## Formato de `DESIGN.md`
+## `DESIGN.md` Format
 
-Los tokens van en bloques YAML. Este es el contrato que consume el Paso 3:
+Tokens go in YAML blocks. This is the contract Step 3 consumes:
 
 ```yaml
 colors:
@@ -83,7 +83,7 @@ colors:
   dark:
     primary: "#A5B4FC"
     on-primary: "#1E1B4B"
-    # ... el mismo juego de tokens
+    # ... the same set of tokens
 typography:
   display: "Hanken Grotesk"
   body: "Inter"
@@ -93,70 +93,70 @@ rounded:
   large: 16
 ```
 
-Cada token de `colors:` mapea 1:1 a una propiedad de `MaterialTheme.colorScheme`.
+Each `colors:` token maps 1:1 to a `MaterialTheme.colorScheme` property.
 
-### Paso 3 — Mapear los tokens al tema
+### Step 3 — Map tokens to the theme
 
-Traducí `DESIGN.md` a `lightColorScheme(...)` / `darkColorScheme(...)`, `Typography` y `Shapes`, en la capa de diseño compartida.
+Translate `DESIGN.md` into `lightColorScheme(...)` / `darkColorScheme(...)`, `Typography`, and `Shapes`, in the shared design layer.
 
-**Referencia detallada:** [design_system_mapping.md](references/design_system_mapping.md) — tabla completa de tokens → `ColorScheme`, carga de fuentes y mapeo de formas.
+**Detailed reference:** [design_system_mapping.md](references/design_system_mapping.md) — full token → `ColorScheme` table, font loading, and shape mapping.
 
-### Paso 3b — Recursos: crear la estructura y pedir las fuentes
+### Step 3b — Resources: create the structure and request fonts
 
-Los recursos de Compose Multiplatform viven en el módulo de diseño, bajo `src/commonMain/composeResources/`. Creá las tres carpetas aunque arranquen vacías: si no existen, cada quien inventa dónde poner las cosas y terminan dispersas entre módulos.
+Compose Multiplatform resources live in the design module under `src/commonMain/composeResources/`. Create the three folders even if they start empty: if they do not exist, everyone invents where things go and they scatter across modules.
 
 ```
 core/design-system/src/commonMain/composeResources/
-├── drawable/            # iconos e imagenes (Res.drawable.*)
-├── font/                # tipografias (Res.font.*)
-└── values/strings.xml   # textos (Res.string.*)
+├── drawable/            # icons and images (Res.drawable.*)
+├── font/                # typefaces (Res.font.*)
+└── values/strings.xml   # text (Res.string.*)
 ```
 
-El módulo necesita `implementation(compose.components.resources)`.
+The module needs `implementation(compose.components.resources)`.
 
 > [!WARNING]
-> **Una fuente es un binario: no la podés crear, y no la degrades en silencio.** Si `DESIGN.md` declara `typography: display: "Plus Jakarta Sans"` y el `.ttf` no está, `Res.font.plusjakartasans_regular` no compila. La salida fácil es poner `FontFamily.Default` y seguir — y ahí el `DESIGN.md` pasa a **mentir**: el archivo de tokens dice que la app usa una fuente que la app no usa. Nadie se entera hasta que el diseñador mira la pantalla.
+> **A font is a binary: you cannot create it, and you must not degrade it silently.** If `DESIGN.md` declares `typography: display: "Plus Jakarta Sans"` and the `.ttf` is not present, `Res.font.plusjakartasans_regular` will not compile. The easy way out is to drop in `FontFamily.Default` and move on — and then `DESIGN.md` **lies**: the token file says the app uses a font the app does not use. Nobody finds out until the designer looks at a screen.
 >
-> Cuando falte el archivo:
-> 1. **Decile al usuario exactamente qué archivos poner y dónde**, con el nombre final. Compose Resources exige minúsculas y guión bajo: `plusjakartasans_regular.ttf`, `plusjakartasans_bold.ttf` → `Res.font.plusjakartasans_regular`.
-> 2. **Preguntá si prefiere aportarlas ahora o arrancar con la fuente del sistema.**
-> 3. Si arranca con la del sistema, dejá el rastro visible en el código **y** avisalo en tu respuesta:
+> When a file is missing:
+> 1. **Tell the user exactly which files to add and where**, with the final name. Compose Resources requires lowercase and underscores: `plusjakartasans_regular.ttf`, `plusjakartasans_bold.ttf` → `Res.font.plusjakartasans_regular`.
+> 2. **Ask whether they want to supply them now or start with the system font.**
+> 3. If they start with the system font, leave the trail visible in code **and** call it out in your reply:
 >
 > ```kotlin
-> // WRONG — el DESIGN.md declara Plus Jakarta Sans y esto lo contradice sin dejar rastro
+> // WRONG — DESIGN.md declares Plus Jakarta Sans and this contradicts it with no trace
 > val AppTypography = Typography(
 >     headlineLarge = TextStyle(fontFamily = FontFamily.Default, ...)
 > )
 >
-> // RIGHT — fallback explicito, con la deuda anotada en un solo lugar
-> // TODO(design): DESIGN.md declara Plus Jakarta Sans (display) e Inter (body).
-> // Faltan los .ttf en composeResources/font/. Al agregarlos, reemplazar por:
+> // RIGHT — explicit fallback, with the debt recorded in one place
+> // TODO(design): DESIGN.md declares Plus Jakarta Sans (display) and Inter (body).
+> // The .ttf files are missing from composeResources/font/. Once added, replace with:
 > //   FontFamily(Font(Res.font.plusjakartasans_bold, FontWeight.Bold), ...)
 > private val DisplayFontFamily = FontFamily.Default
 > private val BodyFontFamily = FontFamily.Default
 > ```
 >
-> Centralizá el fallback en una constante, nunca repitas `FontFamily.Default` en cada `TextStyle`: cuando lleguen las fuentes se cambia en un lugar y no en nueve.
+> Centralize the fallback in a constant; never repeat `FontFamily.Default` in every `TextStyle`. When the fonts arrive it changes in one place, not nine.
 
-### Paso 4 — Aplicar a las pantallas
+### Step 4 — Apply to the screens
 
-Consumí siempre desde el tema, nunca literales.
+Always consume from the theme, never literals.
 
-**Referencia detallada:** [mobile_ui_guidelines.md](references/mobile_ui_guidelines.md) — ergonomía táctil, touch targets, especificación de componentes y anti-patrones.
+**Detailed reference:** [mobile_ui_guidelines.md](references/mobile_ui_guidelines.md) — touch ergonomics, touch targets, component specs, and anti-patterns.
 
-### Paso 5 — Verificar
+### Step 5 — Verify
 
-Los dos primeros puntos se verifican leyendo código; los dos últimos **exigen correr la app**.
+The first two checks are read from code; the last two **require running the app**.
 
-- Ningún literal en la capa de presentación: `grep -rn "Color(0x"` sobre las pantallas debe dar vacío.
-- Todo elemento interactivo mide 48x48dp o más.
-- **Áreas seguras**: ningún texto queda tapado por la barra de estado y ninguna acción queda debajo de la barra de navegación. Si el proyecto tiene `enableEdgeToEdge()` y la raíz no aplica `WindowInsets.safeDrawing`, esto **está roto** aunque compile — ver la sección de áreas seguras en la referencia de UI.
-- La app se ve consistente en tema claro **y** oscuro, si ambos están definidos.
+- No literals in the presentation layer: `grep -rn "Color(0x"` over the screens must come back empty.
+- Every interactive element is 48x48dp or larger.
+- **Safe areas**: no text is covered by the status bar and no action sits under the navigation bar. If the project has `enableEdgeToEdge()` and the root does not apply `WindowInsets.safeDrawing`, this is **broken** even though it compiles — see the safe-areas section in the UI reference.
+- The app looks consistent in light **and** dark, if both are defined.
 
 ---
 
-## Cuándo Usar
+## When to Use
 
-- Al diseñar y programar nuevas pantallas o flujos en aplicaciones móviles.
-- Al refactorizar o embellecer vistas móviles para alinearlas con un sistema de diseño.
-- Al crear nuevos componentes reutilizables en el módulo de diseño compartido.
+- When designing and coding new mobile screens or flows.
+- When refactoring views to align them with a design system.
+- When creating reusable components in the shared design module.

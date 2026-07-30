@@ -1,11 +1,25 @@
 ---
 name: kmp-expert-room
-description: Architectural standard for Local Persistence in KMP with Room 2.7+.
+description: Wire a Room 2.7+ database into a KMP project — module build config with per-target KSP, entities/DAOs, the expect/actual builder, and single-source-of-truth repository integration. Use whenever the user adds local persistence, an offline cache or offline-first behavior, mentions Room, entities/DAOs/@Database, KSP for Room, schema/migrations, or debugs the AGP 9 schema-export warning or a Room-vs-AGP-version issue. Applies the standard and connects it to a real consumer; does not just describe it.
 ---
 
 # Skill: KMP Expert Room
 
 This skill defines how to implement a local database using native Room for Kotlin Multiplatform, maintaining clear boundaries between database models and domain models.
+
+## Workflow
+
+This skill **applies** the standard. Do the steps in order; each points to the section with the full code and its warnings. Do not stop at summarizing.
+
+1. **Module build config** (§1) — plugins, `room { schemaDirectory }`, one KSP dependency per target the project builds. Under AGP 9 the Android schema-export warning is **expected and benign** — do not downgrade `agp`/`kotlin` to silence it.
+2. **Entities, DAOs, `@Database`** (§2) — `@Entity` in the data layer, DAOs exposing `Flow`, `@ConstructedBy` + the `expect object` constructor. For a full-collection sync, use `replaceAll` in a `@Transaction`, never bare `@Upsert`.
+3. **Platform builders** (§3) — the `expect/actual` builder factory; `applicationContext` on Android, `NSDocumentDirectory` on iOS.
+4. **Repository integration** (§4) — this is the step that is usually skipped, and skipping it leaves a database nothing reads from. Wire it as the **source of truth**: the UI observes the DB, the network only syncs into it.
+5. **DI** (§5) — register the builder in the platform module so the common repository resolves the DB cleanly.
+6. **Verify by running.** A green build and a passing graph test do not prove the cache works — offline behavior only shows at runtime. Drive the offline path (load online, kill, reopen in airplane mode) and confirm data still renders.
+
+> [!NOTE]
+> **Decide up front whether this database is a cache or a system of record** — it changes several later choices. A **cache** (a product catalog, reference tables) may use `fallbackToDestructiveMigration` and full replacement, and need not be cleared on logout. A **system of record** (data the user created and cannot re-fetch) needs real migrations and must never be destructively dropped. When in doubt, ask; do not default to destructive.
 
 > [!NOTE]
 > **Placement (architecture-agnostic):** entities, DAOs, and the database belong to the **data layer**; the platform database builders go in the platform source sets (`androidMain` / `iosMain`). In a **single-module** project they are packages under `commonMain`. This skill does not assume a module layout.

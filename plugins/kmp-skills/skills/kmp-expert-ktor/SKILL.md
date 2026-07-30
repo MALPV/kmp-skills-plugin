@@ -1,6 +1,6 @@
 ---
 name: kmp-expert-ktor
-description: Production standard for Networking with Ktor Client, token management, error mapping, and Mock Testing in KMP.
+description: Wire the Ktor networking layer into a KMP project — dependencies, the shared HttpClient with auth/refresh and secure logging, per-platform engines, and the DTO→domain repository flow with MockEngine tests. Use whenever the user adds networking, consumes a REST API, mentions Ktor, HttpClient, bearer/token refresh, DataSources or DTOs, request logging, or debugs 401s, missing-INTERNET-permission crashes, or empty network logs. Applies the standard, does not just describe it.
 ---
 
 # Skill: KMP Expert Ktor
@@ -9,6 +9,20 @@ This skill provides the definitive engineering standard for structuring the netw
 
 > [!NOTE]
 > **Placement (architecture-agnostic):** the shared `HttpClient` + plugins are network **infrastructure**; the DTOs, DataSources, and repositories belong to the consuming feature's **data layer**. In a **modular** project (feature + layers) map these to the corresponding modules — see `kmp-modular-architecture`. In a **single-module** project they are packages under `commonMain` (and the platform source sets). This skill does not assume a module layout.
+
+## Workflow
+
+This skill **applies** the standard. Do the steps in order; each points to the section with the full code and its warnings. Do not stop at summarizing.
+
+1. **Dependencies** (§1) — add the catalog entries and the `shared` Gradle wiring. Reconcile against what the project already declares; do not duplicate versions.
+2. **Decide auth.** Does the API need a bearer token? **No** → build the client without the `Auth` block. **Yes** → include it (§4), and confirm where refresh tokens are stored: this skill consumes a `TokenStorage` interface, implemented by `kmp-encrypted-storage`. Refresh lives only in the client, never in a feature's DataSource.
+3. **HttpClient factory** (§2) — one client, `isDebug` sourced from the build (never hardcoded), `Logger.SIMPLE`.
+4. **Per-platform engines** (§3) — OkHttp/Darwin via DI. **Android: declare the `INTERNET` permission** or every request fails at runtime.
+5. **Feature data layer** (§5) — DTOs, DataSource, and the repository returning `Flow<ResultState<T>>`. Rethrow `CancellationException`; map transport errors once.
+6. **Tests** (§6) — a MockEngine test per DataSource. A compiling client is not a working one — this is where behavior is checked.
+7. **Verify by running.** Neither compilation nor the graph proves the calls work: the `INTERNET` permission and `Logger.DEFAULT` both fail only at runtime. Drive one real request and read the log.
+
+---
 
 ## Networking Standards
 

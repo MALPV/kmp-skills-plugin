@@ -1,6 +1,6 @@
 ---
 name: kmp-expert-navigation
-description: Architectural standard for Type-Safe Navigation in KMP with Compose Navigation.
+description: Build type-safe navigation in a Compose Multiplatform app — @Serializable destinations, a centralized Actions controller, and a NavHost whose screens take callbacks instead of the NavController. Use whenever the user adds navigation, mentions NavHost, routes, deep links, passing arguments between screens, back-stack/popUpTo behavior, or a startDestination decision — even if they only say "move to the next screen" or "go back after login".
 ---
 
 # Skill: KMP Expert Navigation

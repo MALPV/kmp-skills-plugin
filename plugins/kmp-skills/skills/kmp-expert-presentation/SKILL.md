@@ -1,6 +1,6 @@
 ---
 name: kmp-expert-presentation
-description: Architectural standard for the presentation layer in KMP — ViewModels, UI state, session handling, and Compose consumption with Koin.
+description: Build the presentation layer of a KMP feature — ViewModels with viewModelScope, a single UiState per screen, session restore with offline handling, and Compose consumption via koinViewModel/collectAsStateWithLifecycle. Use whenever the user builds a screen's logic, mentions ViewModel, UI state, StateFlow, loading/error states, when a UseCase is warranted, wiring a screen to a repository, or logout/session-restore behavior — even if they just say "make the login screen actually log in".
 ---
 
 # Skill: KMP Expert Presentation

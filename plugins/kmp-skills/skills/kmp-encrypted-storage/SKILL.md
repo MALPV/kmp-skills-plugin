@@ -1,6 +1,6 @@
 ---
 name: kmp-encrypted-storage
-description: Protected key-value storage in KMP using multiplatform-settings with platform-native encryption (Keychain/EncryptedPrefs).
+description: Wire encrypted key-value storage into a KMP project — a domain-specific SecureStorage contract, its multiplatform-settings implementation, and the hardware-backed engines (EncryptedSharedPreferences / Keychain) via DI. Use whenever the user stores tokens, credentials, or sensitive flags, mentions secure/encrypted storage, Keychain, EncryptedSharedPreferences, multiplatform-settings, or needs the TokenStorage that the Ktor auth layer depends on. Applies the standard and composes with the auth layer; does not just describe it.
 ---
 
 # Skill: KMP Encrypted Storage
@@ -11,6 +11,19 @@ It utilizes the **multiplatform-settings** library as a common abstraction and d
 
 > [!NOTE]
 > **Placement (architecture-agnostic):** the `SecureStorage` contract and its implementation belong to the **data layer**; the platform encryption engines go in the platform source sets (`androidMain` / `iosMain`). In a **modular** project (feature + layers) map these to the corresponding modules — see `kmp-modular-architecture`. In a **single-module** project they are packages under `commonMain`. This skill does not assume a module layout.
+
+## Workflow
+
+This skill **applies** the standard. Do the steps in order; each points to the section with the full code and its warnings. Do not stop at summarizing.
+
+1. **Contract** (§1) — a domain-specific interface (`SessionSecureStorage`), not a generic key-value map. Model exactly the keys the app stores.
+2. **Implementation** (§2) — back the contract with `multiplatform-settings`.
+3. **Platform engines** (§3) — `EncryptedSharedPreferences` on Android, `Keychain` on iOS via `expect/actual`. **No plaintext fallback**: if hardware-backed init fails, fail closed, never degrade to unencrypted.
+4. **DI** (§4) — one module that `includes` the platform module and binds the contract.
+5. **Compose with the consumer.** If this stores auth tokens, it is the implementation behind `kmp-expert-ktor`'s `TokenStorage` — expose both access and refresh, and let an adapter bridge the two. Wire the lifecycle: whoever owns logout must call `clearAll()`; a `clearAll()` nothing calls is the sign the session lifecycle was left unwired.
+
+> [!WARNING]
+> **Jetpack Security (`EncryptedSharedPreferences`, `MasterKey`) is deprecated as of `androidx.security:security-crypto` 1.1.0.** It still functions and remains the most common approach for hardware-backed key-value storage in KMP, but it receives no further maintenance and a security audit may flag it. There is no drop-in successor — the manual path is Android Keystore + Tink. Surface this to the user rather than letting a compiler deprecation warning be how they find out; the choice to accept it or build on Keystore directly is theirs.
 
 ---
 

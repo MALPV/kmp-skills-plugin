@@ -1,29 +1,29 @@
-# Directrices Estéticas y de Componentes Móviles
+# Mobile Aesthetic and Component Guidelines
 
-Esta referencia define las pautas visuales, de usabilidad y los enfoques técnicos para construir componentes móviles interactivos y de alta fidelidad, evitando la estética genérica y las plantillas predecibles de IA.
+This reference defines the visual, usability, and technical guidelines for building interactive, high-fidelity mobile components, avoiding generic aesthetics and predictable AI templates.
 
 ---
 
-## 1. Ergonomía Táctil y Espaciados
+## 1. Touch Ergonomics and Spacing
 
-Las pantallas móviles se manejan principalmente con una sola mano y el pulgar. El diseño debe ajustarse a esta realidad física:
+Mobile screens are operated mainly one-handed with the thumb. The design must fit this physical reality:
 
-- **Área de Toque Mínima (Touch Target)**: Todo componente interactivo (botones, iconos clicables, switches) debe medir al menos **48 x 48 dp** para evitar pulsaciones accidentales y facilitar el uso.
-- **Ley de Fitts (Thumb Zone)**: Las acciones principales (guardar, continuar, confirmar) deben ubicarse en la parte inferior de la pantalla o a un alcance sencillo del pulgar. Las acciones secundarias o destructivas pueden ubicarse en zonas de menor alcance (arriba).
-- **Consistencia de Espaciados**: Los márgenes y rellenos (padding) deben regirse de forma estricta por incrementos de **8dp** (8dp, 16dp, 24dp, 32dp).
-  - *Móvil*: Margen de pantalla general de **16dp**.
-  - *Tableta/Pantallas anchas*: Margen general de **24dp** a **32dp**.
+- **Minimum Touch Target**: every interactive component (buttons, clickable icons, switches) must be at least **48 x 48 dp** to prevent accidental taps and ease use.
+- **Fitts's Law (Thumb Zone)**: primary actions (save, continue, confirm) belong at the bottom of the screen or within easy thumb reach. Secondary or destructive actions may sit in harder-to-reach zones (top).
+- **Spacing Consistency**: margins and padding must strictly follow **8dp** increments (8dp, 16dp, 24dp, 32dp).
+  - *Phone*: general screen margin of **16dp**.
+  - *Tablet/wide screens*: general margin of **24dp** to **32dp**.
 
-### Áreas Seguras (Window Insets) — obligatorio
+### Safe Areas (Window Insets) — mandatory
 
-Desde Android 15, las apps con `targetSdk` 35+ dibujan **edge-to-edge de forma obligatoria**: el sistema pinta el contenido por debajo de la barra de estado y de la de navegación. Si la app no descuenta esos *insets*, el título queda cortado por el reloj y los botones inferiores quedan **debajo de la barra de navegación**, inalcanzables.
+Since Android 15, apps with `targetSdk` 35+ draw **edge-to-edge by default**: the system paints content behind the status bar and the navigation bar. If the app does not subtract those *insets*, the title gets clipped by the clock and the bottom buttons end up **under the navigation bar**, unreachable.
 
-Es un fallo que **no rompe la compilación, no aparece en los tests y no se ve en un `@Preview`**: solo se detecta corriendo la app en un dispositivo. Y es especialmente traicionero porque el wizard de proyecto ya deja `enableEdgeToEdge()` en la `MainActivity` — la app activa el modo y nunca lo maneja.
+This is a defect that **does not break compilation, does not show in tests, and is invisible in a `@Preview`**: it only surfaces when the app runs on a device. It is especially treacherous because the project wizard already leaves `enableEdgeToEdge()` in the `MainActivity` — the app enables the mode and never handles it.
 
-Aplicá los insets **una vez, en la raíz**, no pantalla por pantalla:
+Apply insets **once, at the root**, not screen by screen:
 
 ```kotlin
-// commonMain — el contenedor raiz de la app
+// commonMain — the app's root container
 @Composable
 fun App() {
     AppTheme {
@@ -38,26 +38,26 @@ fun App() {
 }
 ```
 
-`WindowInsets.safeDrawing` cubre barras del sistema, notch/cutout y teclado, y funciona igual en Android y iOS desde `commonMain`.
+`WindowInsets.safeDrawing` covers system bars, notch/cutout, and the keyboard, and works the same on Android and iOS from `commonMain`.
 
-**Verificación**: corré la app y confirmá que ningún texto toca el reloj y que la acción principal inferior queda **por encima** de la barra de navegación. Si el diseño necesita que una lista scrollee por detrás de la barra (el efecto edge-to-edge pulido), no quites el inset de la raíz: usá `Scaffold` con `contentWindowInsets` y pasá el inset como `contentPadding` del `LazyColumn`, para que el contenido pase por debajo pero el último ítem siga siendo alcanzable.
+**Verification**: run the app and confirm no text touches the clock and the bottom primary action sits **above** the navigation bar. If the design needs a list to scroll behind the bar (the polished edge-to-edge effect), do not remove the root inset: use `Scaffold` with `contentWindowInsets` and pass the inset as the `LazyColumn`'s `contentPadding`, so content passes underneath but the last item stays reachable.
 
 ---
 
-## 2. Componentes Clave del Sistema de Diseño
+## 2. Key Design System Components
 
-### A. Botones Principales y Secundarios
-- **Altura**: Altura óptima de **48dp** (o **56dp** para botones de alta visibilidad/mobile login).
-- **Forma**: Bordes redondeados de **8dp** (`shapes.medium`).
-- **Texto**: Mayúsculas negrita (`FontWeight.Bold`), tamaño de fuente entre **14.sp** y **16.sp**.
-- **Estados**: Siempre define estados visuales claros para:
-  - *Pressed*: Reducción de opacidad o tinte de color de fondo.
-  - *Disabled*: Color gris neutral atenuado sobre fondo desaturado.
-  - *Loading*: Ocultar texto y mostrar un `CircularProgressIndicator` centrado y adaptado en tamaño (ej. 24dp).
+### A. Primary and Secondary Buttons
+- **Height**: optimal height of **48dp** (or **56dp** for high-visibility / mobile login buttons).
+- **Shape**: **8dp** rounded corners (`shapes.medium`).
+- **Text**: bold (`FontWeight.Bold`), font size between **14.sp** and **16.sp**.
+- **States**: always define clear visual states for:
+  - *Pressed*: reduced opacity or a background tint.
+  - *Disabled*: a muted neutral gray on a desaturated background.
+  - *Loading*: hide the text and show a centered, size-adapted `CircularProgressIndicator` (e.g. 24dp).
 
 ```kotlin
 Button(
-    onClick = { /* Acción */ },
+    onClick = { /* Action */ },
     modifier = Modifier
         .fillMaxWidth()
         .height(48.dp),
@@ -75,7 +75,7 @@ Button(
         )
     } else {
         Text(
-            text = "CONFIRMAR ACCIÓN",
+            text = "CONFIRM ACTION",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold
         )
@@ -83,19 +83,19 @@ Button(
 }
 ```
 
-### B. Campos de Entrada (OutlinedTextField)
-- **Forma**: Bordes redondeados de **8dp** (`shapes.medium`).
-- **Colores de Estado**:
-  - *Focused*: Borde del color primario del tema (`primary`).
-  - *Unfocused*: Borde gris sutil (`outlineVariant` u `outline`).
-- **Uso de Iconos**: Coloca siempre iconos de apoyo al inicio (`leadingIcon`) para dar contexto inmediato (ej. usuario, candado, búsqueda) alineados con el color primario o secundario.
-- **Acciones Rápidas**: Incorpora iconos al final (`trailingIcon`) para acciones rápidas (ej. borrar texto o alternar visibilidad de contraseña).
+### B. Input Fields (OutlinedTextField)
+- **Shape**: **8dp** rounded corners (`shapes.medium`).
+- **State Colors**:
+  - *Focused*: border in the theme's primary color (`primary`).
+  - *Unfocused*: subtle gray border (`outlineVariant` or `outline`).
+- **Icon Use**: always place supporting `leadingIcon`s to give immediate context (e.g. user, lock, search), tinted with the primary or secondary color.
+- **Quick Actions**: add `trailingIcon`s for quick actions (e.g. clear text or toggle password visibility).
 
 ```kotlin
 OutlinedTextField(
     value = textState,
     onValueChange = { textState = it },
-    label = { Text("Usuario / Correo") },
+    label = { Text("Username / Email") },
     leadingIcon = {
         Icon(
             painter = painterResource(Res.drawable.ic_user),
@@ -113,11 +113,11 @@ OutlinedTextField(
 )
 ```
 
-### C. Tarjetas (Cards)
-Las tarjetas organizan y delimitan la información relevante.
-- **Estructura**: Bordes de **12dp** (`shapes.large`) con un borde decorativo sutil de 1dp (`outlineVariant`) para destacar en fondos blancos.
-- **Detalle de Marca (Apolo Accent)**: Se recomienda incorporar una barra superior o lateral de **4dp** de altura pintada con el color secundario (`secondary`) para dar una firma visual distintiva del sistema.
-- **Sombras**: Utiliza sombras suaves y ambientadas (tinte azulado o del fondo) con alto radio de difuminado (`blur`) en lugar de sombras negras directas y duras.
+### C. Cards
+Cards organize and delimit relevant information.
+- **Structure**: **12dp** corners (`shapes.large`) with a subtle 1dp decorative border (`outlineVariant`) to stand out on white backgrounds.
+- **Brand Accent (optional)**: a **4dp** top or side bar painted with the secondary color (`secondary`) can give a distinctive visual signature. Use it only if the design system calls for it.
+- **Shadows**: prefer soft, ambient shadows (a blue or background tint) with a large blur radius over hard, direct black shadows.
 
 ```kotlin
 Column(
@@ -127,34 +127,36 @@ Column(
         .background(MaterialTheme.colorScheme.surface)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
 ) {
-    // Barra de acento superior
+    // Top accent bar (optional)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(4.dp)
             .background(MaterialTheme.colorScheme.secondary)
     )
-    
-    // Contenido de la Card
+
+    // Card content
     Column(
         modifier = Modifier.padding(24.dp)
     ) {
-        Text("Título de la Tarjeta", style = MaterialTheme.typography.titleLarge)
-        Text("Descripción de la información relevante...", style = MaterialTheme.typography.bodyMedium)
+        Text("Card Title", style = MaterialTheme.typography.titleLarge)
+        Text("Description of the relevant information...", style = MaterialTheme.typography.bodyMedium)
     }
 }
 ```
 
-### D. Contenedores y Cuadrículas (Blueprint Grid)
-Para pantallas completas que deban mostrar una estética de "plano de ingeniería" o "plano técnico" (como la de Apolo):
-- **Degradado de Fondo**: Usa un degradado lineal suave desde un tono celeste/azul sutil hasta blanco en la dirección diagonal.
-- **Cuadrícula de Fondo (Canvas Grid)**: Dibuja líneas técnicas espaciadas a intervalos consistentes (ej. **32dp** de cuadrícula) utilizando un pincel tenue con espesor de 1dp.
+### D. Containers and Grids
+For full screens with a distinctive background treatment (e.g. a technical "blueprint" look), when the design system specifies it:
+- **Background Gradient**: a soft linear gradient from a subtle tint to white in a diagonal direction.
+- **Canvas Grid**: technical lines at consistent intervals (e.g. a **32dp** grid) drawn with a faint 1dp brush.
+
+Keep these decorative treatments driven by the design system, never invented ad hoc per screen.
 
 ---
 
-## 3. Lo que se debe evitar (Anti-patrones móviles)
+## 3. What to Avoid (Mobile Anti-patterns)
 
-1. **AI Slop Estético**: No uses degradados ruidosos de alto contraste y colores discordantes (morados eléctricos sobre blanco plano) a menos que esté especificado por el diseño.
-2. **Textos sin Escala**: No uses tamaños de fuente fijos con `fontSize = 14.sp` ignorando la tipografía del sistema. Asegúrate de estructurar el código con `MaterialTheme.typography` para heredar configuraciones responsivas.
-3. **Falta de Feedback**: Evita botones que al ser pulsados no cambien de estado o no muestren un indicador de progreso ante llamadas de red asíncronas.
-4. **Bordes Inconsistentes**: No mezcles bordes de 4dp, 8dp, 16dp y 24dp en la misma pantalla sin un criterio sistemático. Usa las constantes `shapes.small`, `shapes.medium` y `shapes.large` del tema de la aplicación.
+1. **Aesthetic AI Slop**: do not use noisy high-contrast gradients and clashing colors (electric purples on flat white) unless the design specifies it.
+2. **Unscaled Text**: do not use fixed font sizes with `fontSize = 14.sp` while ignoring the system typography. Structure the code with `MaterialTheme.typography` to inherit responsive settings.
+3. **Missing Feedback**: avoid buttons that do not change state when pressed or show no progress indicator during async network calls.
+4. **Inconsistent Corners**: do not mix 4dp, 8dp, 16dp, and 24dp radii on the same screen without a systematic criterion. Use the theme's `shapes.small`, `shapes.medium`, and `shapes.large`.

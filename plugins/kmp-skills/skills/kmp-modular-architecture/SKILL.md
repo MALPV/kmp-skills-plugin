@@ -1,6 +1,6 @@
 ---
 name: kmp-modular-architecture
-description: Reference guide to structure and implement a modular physical architecture (Gradle Multi-Module) by Features + Layers in KMP.
+description: Structure a KMP project as a Gradle multi-module architecture by Features + Layers — the :shared aggregator, :core:* and :features:* modules, api-vs-implementation boundaries, and the Xcode framework export. Use whenever the user modularizes a project, splits a monolith into modules, mentions :core/:features/:shared, module dependencies, framework export for iOS, or asks where a given piece of code should physically live.
 ---
 
 # Skill: KMP Modular Architecture

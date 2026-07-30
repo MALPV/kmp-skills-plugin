@@ -1,50 +1,50 @@
-# Mapeo del Sistema de Diseño (DESIGN.md a Mobile)
+# Design System Mapping (DESIGN.md to Mobile)
 
-Esta referencia define cómo traducir los tokens visuales del archivo `DESIGN.md` del espacio de trabajo al sistema de tematización móvil (ej. Jetpack Compose o Compose Multiplatform con Material 3).
+This reference defines how to translate the visual tokens in the workspace's `DESIGN.md` into the mobile theming system (e.g. Jetpack Compose or Compose Multiplatform with Material 3).
 
 ---
 
-## 1. Mapeo de Colores (Color Palette)
+## 1. Color Mapping (Color Palette)
 
-Los colores definidos en el bloque YAML de `DESIGN.md` bajo `colors:` deben mapearse a las propiedades equivalentes de `MaterialTheme.colorScheme`.
+The colors defined in `DESIGN.md`'s YAML block under `colors:` map to the equivalent `MaterialTheme.colorScheme` properties.
 
-| Token YAML en `DESIGN.md` | Propiedad en Compose `ColorScheme` | Propósito Común en Móvil |
+| YAML token in `DESIGN.md` | Compose `ColorScheme` property | Common mobile purpose |
 |:---|:---|:---|
-| `primary` | `primary` | Color principal de la marca, acciones principales, botones de énfasis alto. |
-| `on-primary` | `onPrimary` | Color del contenido (texto/iconos) sobre fondos de color primario. |
-| `primary-container` | `primaryContainer` | Fondo alternativo de énfasis medio para elementos primarios. |
-| `on-primary-container` | `onPrimaryContainer` | Texto o iconos sobre `primary-container`. |
-| `secondary` | `secondary` | Acentos de alta visibilidad, marcas de marca de realce, estados clave. |
-| `on-secondary` | `onSecondary` | Contenido sobre fondo secundario. |
-| `background` | `background` | Fondo principal de pantallas o vistas principales. |
-| `on-background` | `onBackground` | Color de texto e iconos sobre el fondo principal. |
-| `surface` | `surface` | Fondo para tarjetas, contenedores de diálogo, barras y hojas inferiores. |
-| `on-surface` | `onSurface` | Color de texto principal sobre superficies. |
-| `outline-variant` o `surface-border` | `outlineVariant` | Bordes decorativos sutiles de contenedores y divisores. |
-| `error` | `error` | Estados de error, advertencias críticas o validaciones fallidas. |
-| `on-error` | `onError` | Texto o iconos sobre el fondo de error. |
+| `primary` | `primary` | Main brand color, primary actions, high-emphasis buttons. |
+| `on-primary` | `onPrimary` | Content color (text/icons) on primary-colored surfaces. |
+| `primary-container` | `primaryContainer` | Medium-emphasis alternative background for primary elements. |
+| `on-primary-container` | `onPrimaryContainer` | Text or icons on `primary-container`. |
+| `secondary` | `secondary` | High-visibility accents, highlights, key states. |
+| `on-secondary` | `onSecondary` | Content on a secondary background. |
+| `background` | `background` | Main background of screens or primary views. |
+| `on-background` | `onBackground` | Text and icon color on the main background. |
+| `surface` | `surface` | Background for cards, dialog containers, bars, and bottom sheets. |
+| `on-surface` | `onSurface` | Primary text color on surfaces. |
+| `outline-variant` or `surface-border` | `outlineVariant` | Subtle decorative borders of containers and dividers. |
+| `error` | `error` | Error states, critical warnings, failed validations. |
+| `on-error` | `onError` | Text or icons on the error background. |
 
-### Regla de Oro (Tematización)
-- No uses `Color(0xFF...)` de forma hardcoded en las pantallas de presentación de los módulos.
-- Obtén siempre los colores a través del tema: `MaterialTheme.colorScheme.primary` u otras propiedades relevantes.
-- Asegura soporte para **Tema Oscuro** y **Tema Claro** definiendo esquemas de color diferenciados (ej. `lightColorScheme(...)` y `darkColorScheme(...)`) que correspondan con los contrastes definidos en `DESIGN.md`.
+### Golden Rule (Theming)
+- Never hardcode `Color(0xFF...)` in the presentation screens of the modules.
+- Always get colors through the theme: `MaterialTheme.colorScheme.primary` or other relevant properties.
+- Ensure **Dark** and **Light** theme support by defining distinct color schemes (`lightColorScheme(...)` and `darkColorScheme(...)`) that match the contrasts defined in `DESIGN.md`.
 
 ---
 
-## 2. Mapeo de Tipografía (Typography)
+## 2. Typography Mapping
 
-La sección `typography:` de `DESIGN.md` determina las familias de fuentes y jerarquías que deben respetarse en la aplicación móvil.
+The `typography:` section of `DESIGN.md` determines the font families and hierarchies the mobile app must respect.
 
-### Emparejamiento Tipográfico
-- **Display y Headings**: Si `DESIGN.md` especifica fuentes distintivas (ej. *Hanken Grotesk*, *Space Mono*), estas se cargan como recursos de fuentes en el módulo de diseño de la aplicación móvil (usualmente dentro de `composeResources/font/`) y se configuran mediante `FontFamily`.
-- **Pesos (Weights)**:
-  - `700` o `Bold` -> `FontWeight.Bold`
-  - `600` o `SemiBold` -> `FontWeight.SemiBold`
-  - `500` o `Medium` -> `FontWeight.Medium`
-  - `400` o `Regular` -> `FontWeight.Normal`
-- **Line Heights y Letter Spacing**: Deben ajustarse de manera explícita en las propiedades de `TextStyle` (usando `.sp` o `.em` según corresponda) para evitar que los textos se encimen o tengan tracking inconsistente en pantallas pequeñas.
+### Type Matching
+- **Display and Headings**: if `DESIGN.md` specifies distinctive fonts (e.g. *Hanken Grotesk*, *Space Mono*), load them as font resources in the app's design module (usually under `composeResources/font/`) and configure them via `FontFamily`. See the font-resource warning in `SKILL.md` — a missing `.ttf` must not be silently replaced by `FontFamily.Default`.
+- **Weights**:
+  - `700` or `Bold` -> `FontWeight.Bold`
+  - `600` or `SemiBold` -> `FontWeight.SemiBold`
+  - `500` or `Medium` -> `FontWeight.Medium`
+  - `400` or `Regular` -> `FontWeight.Normal`
+- **Line Heights and Letter Spacing**: set them explicitly in the `TextStyle` properties (using `.sp` or `.em` as appropriate) to prevent overlapping text or inconsistent tracking on small screens.
 
-### Ejemplo de Configuración en Compose:
+### Compose Configuration Example:
 ```kotlin
 @Composable
 fun rememberAppTypography(): Typography {
@@ -75,30 +75,30 @@ fun rememberAppTypography(): Typography {
 
 ---
 
-## 3. Mapeo de Formas (Shapes)
+## 3. Shape Mapping
 
-El redondeo de los componentes interactivos y contenedores debe reflejar los tokens de `rounded:` definidos en `DESIGN.md`. En Kotlin Multiplatform/Compose se mapea utilizando `androidx.compose.material3.Shapes`:
+The corner radius of interactive components and containers must reflect the `rounded:` tokens defined in `DESIGN.md`. In Kotlin Multiplatform/Compose this maps via `androidx.compose.material3.Shapes`:
 
-- **Bordes Pequeños (`rounded.sm`)**: Usualmente para elementos pequeños como badges o tooltips. Mapeado a `Shapes.small`.
-- **Bordes Medios (`rounded.md` o `rounded.DEFAULT`)**: Para inputs de texto (`OutlinedTextField`), botones principales y switches. Mapeado a `Shapes.medium`.
-- **Bordes Grandes (`rounded.lg` o `rounded.xl`)**: Para tarjetas de información (Cards), diálogos modales y contenedores de pantallas principales. Mapeado a `Shapes.large`.
+- **Small radii (`rounded.sm`)**: usually for small elements like badges or tooltips. Mapped to `Shapes.small`.
+- **Medium radii (`rounded.md` or `rounded.DEFAULT`)**: for text inputs (`OutlinedTextField`), primary buttons, and switches. Mapped to `Shapes.medium`.
+- **Large radii (`rounded.lg` or `rounded.xl`)**: for information cards, modal dialogs, and main screen containers. Mapped to `Shapes.large`.
 
-### Ejemplo en Compose:
+### Compose Example:
 ```kotlin
 val AppShapes = Shapes(
-    small = RoundedCornerShape(4.dp),    // correspondiente a sm
-    medium = RoundedCornerShape(8.dp),   // correspondiente a md
-    large = RoundedCornerShape(12.dp)    // correspondiente a lg
+    small = RoundedCornerShape(4.dp),    // corresponds to sm
+    medium = RoundedCornerShape(8.dp),   // corresponds to md
+    large = RoundedCornerShape(12.dp)    // corresponds to lg
 )
 ```
 
 ---
 
-## 4. Verificación del Mapeo
+## 4. Mapping Verification
 
-El workflow completo (localizar, crear o auditar `DESIGN.md`) vive en `SKILL.md`. Esta referencia cubre solo la traducción de tokens al tema. Una vez mapeado, verificá:
+The full workflow (locate, create, or audit `DESIGN.md`) lives in `SKILL.md`. This reference covers only the token → theme translation. Once mapped, verify:
 
-1. **Cobertura**: cada token de `DESIGN.md` tiene su propiedad en el `ColorScheme`. Un token declarado y no mapeado es un color que alguien va a terminar hardcodeando.
-2. **Pares completos**: ningún `on-*` quedó con el valor por defecto de Material. Si `onPrimary` no se definió, el texto sobre `primary` sale del esquema base y rompe la identidad.
-3. **Sin literales**: `grep -rn "Color(0x"` sobre la capa de presentación debe dar vacío.
-4. **Ambos temas**: si `DESIGN.md` define `dark:`, la app se revisa en oscuro además de en claro. Un `darkColorScheme` declarado y nunca mirado suele tener contrastes rotos.
+1. **Coverage**: every `DESIGN.md` token has its `ColorScheme` property. A declared but unmapped token is a color someone will end up hardcoding.
+2. **Complete pairs**: no `on-*` was left at Material's default value. If `onPrimary` was not defined, text on `primary` comes from the base scheme and breaks the identity.
+3. **No literals**: `grep -rn "Color(0x"` over the presentation layer must be empty.
+4. **Both themes**: if `DESIGN.md` defines `dark:`, the app is reviewed in dark as well as light. A `darkColorScheme` that is declared and never looked at usually has broken contrasts.

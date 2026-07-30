@@ -1,6 +1,6 @@
 ---
 name: kmp-setup-base-dependencies
-description: Centralized dependency catalog (grouped by capability) and a minimal base project for Kotlin Multiplatform — version catalog, root/shared/androidApp Gradle config, and a capability map that defers deep wiring to the sibling KMP skills.
+description: Set up the dependency catalog and base Gradle config for a KMP project — a capability-grouped libs.versions.toml, the root/shared/androidApp build files, and dynamic Android SDK versions. Use whenever the user bootstraps a KMP project, adds a library or plugin, edits libs.versions.toml or the version catalog, aligns coupled versions (kotlin/ksp/compose/agp), or hits a plugin-resolution / "version does not exist" / IDE-can't-resolve-stdlib error. Apply this before the capability skills (ktor, room, koin...).
 ---
 
 # Skill: KMP Setup Base Dependencies
